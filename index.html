@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PIXEL RPG ADVENTURE: THE QUEST FOR LOVE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a1626;
+            --pink-primary: #ff6b9d;
+            --pink-light: #ffc2d1;
+            --pink-dark: #c9184a;
+            --gold: #ffd166;
+            --mint: #06d6a0;
+            --blue: #118ab2;
+            --ui-bg: rgba(26, 22, 38, 0.92);
+            --border-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            font-family: 'Press Start 2P', monospace;
+            color: #fff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1024px;
+            max-height: 640px;
+            background: #2b2d42;
+            box-shadow: 0 0 40px rgba(255, 107, 157, 0.4);
+            border: 4px solid #fff;
+            overflow: hidden;
+        }
+
+        @media (max-width: 1024px) {
+            #game-wrapper {
+                max-width: 100%;
+                max-height: 100%;
+                border: none;
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* UI Overlays */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(20, 15, 30, 0.85);
+            z-index: 20;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Retro Pixel Box */
+        .pixel-box {
+            background: var(--ui-bg);
+            border: 4px solid #fff;
+            box-shadow: 
+                inset -4px -4px 0px rgba(0,0,0,0.5),
+                inset 4px 4px 0px rgba(255,255,255,0.2),
+                0 8px 0 rgba(0,0,0,0.6);
+            padding: 24px;
+            border-radius: 8px;
+            max-width: 680px;
+            width: 95%;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(16px, 3.5vw, 28px);
+            color: var(--pink-primary);
+            text-shadow: 3px 3px 0px #000, -1px -1px 0 #fff;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-size: clamp(14px, 2.5vw, 20px);
+            color: var(--gold);
+            text-shadow: 2px 2px 0px #000;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        p {
+            font-family: 'VT323', monospace;
+            font-size: clamp(18px, 2.8vw, 26px);
+            line-height: 1.4;
+            color: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        /* Retro Buttons */
+        .btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(11px, 2vw, 15px);
+            padding: 14px 24px;
+            background: var(--pink-primary);
+            color: #fff;
+            border: 3px solid #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--pink-dark), 0 8px 10px rgba(0,0,0,0.5);
+            transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+            margin: 8px;
+            text-shadow: 2px 2px 0px #000;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #ff85ae;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--pink-dark);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #1a1626;
+            text-shadow: none;
+            box-shadow: 0 5px 0 #b8860b, 0 8px 10px rgba(0,0,0,0.5);
+        }
+        .btn-gold:hover { background: #ffe08a; }
+        .btn-gold:active { box-shadow: 0 1px 0 #b8860b; }
+
+        /* Quiz Grid */
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quiz-btn {
+            background: #3a3252;
+            border: 3px solid #fff;
+            color: #fff;
+            padding: 14px 10px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(10px, 2vw, 13px);
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1f1a2e;
+            transition: all 0.1s;
+        }
+
+        .quiz-btn:hover {
+            background: var(--pink-primary);
+            transform: translateY(-2px);
+        }
+
+        .quiz-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1f1a2e;
+        }
+
+        .dialog-feedback {
+            min-height: 48px;
+            margin-top: 16px;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: 'VT323', monospace;
+            font-size: clamp(18px, 2.5vw, 24px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-wrong {
+            background: rgba(201, 24, 74, 0.3);
+            border: 2px solid #ff4d6d;
+            color: #ffb3c1;
+            animation: shake 0.4s;
+        }
+
+        .feedback-right {
+            background: rgba(6, 214, 160, 0.3);
+            border: 2px solid #06d6a0;
+            color: #a8ffea;
+            animation: pop 0.4s;
+        }
+
+        /* HUD */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hud-panel {
+            background: rgba(20, 15, 30, 0.75);
+            border: 2px solid #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+        }
+
+        .hearts-container {
+            display: flex;
+            gap: 4px;
+        }
+
+        .heart-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+        }
+
+        .level-badge {
+            font-size: clamp(10px, 1.8vw, 13px);
+            color: var(--gold);
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        #sound-btn {
+            pointer-events: auto;
+            background: rgba(20, 15, 30, 0.85);
+            border: 2px solid #fff;
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Boss Health Bar */
+        #boss-hud {
+            position: absolute;
+            top: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 480px;
+            background: rgba(20, 15, 30, 0.85);
+            border: 3px solid #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            z-index: 10;
+            pointer-events: none;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.6);
+            transition: opacity 0.3s;
+        }
+
+        .boss-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: clamp(10px, 1.8vw, 12px);
+            color: #ff9e00;
+            margin-bottom: 6px;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .boss-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: #2b2d42;
+            border: 2px solid #000;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .boss-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff5400, #ffbd00);
+            transition: width 0.2s ease-out;
+        }
+
+        /* Boss Banner Announcement */
+        #boss-banner {
+            position: absolute;
+            top: 38%;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201, 24, 74, 0.9), transparent);
+            border-top: 3px solid #fff;
+            border-bottom: 3px solid #fff;
+            padding: 16px 0;
+            text-align: center;
+            z-index: 15;
+            pointer-events: none;
+            animation: bannerAnim 2.5s forwards;
+        }
+
+        #boss-banner h3 {
+            margin: 0;
+            font-size: clamp(18px, 4vw, 32px);
+            color: #ffd166;
+            text-shadow: 3px 3px 0 #000;
+            letter-spacing: 2px;
+        }
+
+        /* Virtual Touch Controls */
+        #touch-controls {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            width: 100%;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .touch-group {
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+        }
+
+        .t-btn {
+            width: 58px;
+            height: 58px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 3px solid rgba(255, 255, 255, 0.75);
+            border-radius: 14px;
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        .t-btn:active, .t-btn.active {
+            background: rgba(255, 107, 157, 0.65);
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+        }
+
+        .t-btn-atk {
+            background: rgba(255, 107, 157, 0.35);
+            border-color: #ffc2d1;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        .t-btn-jump {
+            background: rgba(6, 214, 160, 0.35);
+            border-color: #a8ffea;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bannerAnim {
+            0% { opacity: 0; transform: scaleY(0); }
+            15% { opacity: 1; transform: scaleY(1); }
+            85% { opacity: 1; transform: scaleY(1); }
+            100% { opacity: 0; transform: scaleY(0); }
+        }
+
+        .final-letter {
+            background: rgba(255, 240, 245, 0.95);
+            color: #2b2d42;
+            border: 4px solid var(--pink-primary);
+            border-radius: 10px;
+            padding: 18px;
+            margin: 14px 0;
+            box-shadow: 0 6px 0 var(--pink-dark);
+        }
+
+        .final-letter p {
+            color: #2b2d42;
+            font-size: clamp(17px, 2.4vw, 22px);
+            margin-bottom: 10px;
+        }
+
+        .final-letter .highlight {
+            color: var(--pink-dark);
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(11px, 2vw, 14px);
+            margin-top: 12px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-group">
+            <div class="hud-panel">
+                <span style="font-size: 11px; color: #ffc2d1;">HP</span>
+                <div class="hearts-container" id="player-hearts"></div>
+            </div>
+            <div class="hud-panel">
+                <span class="level-badge" id="hud-level-name">LVL 1: THE SWEET FOREST</span>
+            </div>
+        </div>
+        <button id="sound-btn">♪ BGM: ON</button>
+    </div>
+
+    <!-- BOSS HUD -->
+    <div id="boss-hud" class="hidden">
+        <div class="boss-header">
+            <span id="boss-name-label">🐈 BOSS BOBY</span>
+            <span id="boss-hp-text">100/100</span>
+        </div>
+        <div class="boss-bar-bg">
+            <div class="boss-bar-fill" id="boss-hp-fill"></div>
+        </div>
+    </div>
+
+    <!-- BOSS BANNER -->
+    <div id="boss-banner" class="hidden">
+        <h3 id="boss-banner-text">⚠️ BOSS BOBY APPEARS! ⚠️</h3>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-controls" class="hidden">
+        <div class="touch-group">
+            <div class="t-btn" id="btn-left">◀</div>
+            <div class="t-btn" id="btn-right">▶</div>
+        </div>
+        <div class="touch-group">
+            <div class="t-btn t-btn-jump" id="btn-jump">JUMP</div>
+            <div class="t-btn t-btn-atk" id="btn-atk">ATK</div>
+        </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="overlay">
+        <div class="pixel-box">
+            <div style="font-size: 32px; margin-bottom: 8px;">💖⚔️🐈</div>
+            <h1>PIXEL RPG ADVENTURE:<br>THE QUEST FOR LOVE</h1>
+            <p>Kalahkan Boss Boby si Kucing Oren menggemaskan di 3 dunia berbeda dan buktikan seberapa kenal kamu dengan pacarmu!</p>
+            <div style="font-size: 11px; color: #ffd166; margin-bottom: 18px; line-height: 1.8;">
+                KONTROL DESKTOP: [A/D] atau [◀/▶] Jalan • [W/SPACE] Lompat • [J/Z/ENTER] Serang<br>
+                KONTROL HP: Gunakan tombol sentuh di layar
+            </div>
+            <button class="btn" id="start-btn">START ADVENTURE ♥</button>
+        </div>
+    </div>
+
+    <!-- LEVEL TRANSITION SCREEN -->
+    <div id="transition-screen" class="overlay hidden">
+        <div class="pixel-box" style="max-width: 520px;">
+            <h2 id="trans-stage">STAGE 1</h2>
+            <h1 id="trans-title" style="color: #fff;">THE SWEET FOREST 🍫</h1>
+            <p id="trans-desc">Hati-hati dengan permen nakal dan Boss Boby yang menjaga hutan manis ini!</p>
+        </div>
+    </div>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-screen" class="overlay hidden">
+        <div class="pixel-box">
+            <div style="font-size: 28px; margin-bottom: 6px;">💝 QUEST CHECKPOINT 💝</div>
+            <h2 id="quiz-title">BOSS BOBY DIKALAHKAN!</h2>
+            <p id="quiz-question" style="color: #ffd166; font-weight: bold;">Pertanyaan...</p>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="dialog-feedback hidden" id="quiz-feedback"></div>
+            <button class="btn btn-gold hidden" id="next-level-btn" style="margin-top: 16px;">LANJUT LEVEL BERIKUTNYA ▶</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="pixel-box" style="max-width: 500px;">
+            <div style="font-size: 36px; margin-bottom: 10px;">😿💔</div>
+            <h1>YAHH, HP KAMU HABIS!</h1>
+            <p>Boss Boby terlalu lincah kali ini! Jangan menyerah demi cinta ya!</p>
+            <button class="btn" id="retry-btn">COBA LAGI STAGE INI ↻</button>
+        </div>
+    </div>
+
+    <!-- FINAL VICTORY ENDING -->
+    <div id="victory-screen" class="overlay hidden" style="background: rgba(20, 12, 32, 0.72);">
+        <div class="pixel-box" style="max-width: 680px; border-color: #ff6b9d;">
+            <h1 style="color: #ffd166; margin-bottom: 6px;">CONGRATULATIONS!</h1>
+            <h2 style="color: #ff6b9d; font-size: clamp(12px, 2vw, 16px);">YOU DEFEATED ALL BOSSES!</h2>
+            
+            <div class="final-letter">
+                <p>
+                    Selamattt, kamu berhasil menyelesaikan semua level!<br>
+                    Ternyata bukan cuma jago main game, kamu juga masih ingat hal-hal kecil tentang aku.<br>
+                    Makasih ya udah mau main sampai selesai.<br>
+                    <i>This little game was made especially for you.</i>
+                </p>
+                <span class="highlight">I'M SO LUCKY TO HAVE YOU. ❤️</span>
+            </div>
+
+            <button class="btn" id="play-again-btn">PLAY AGAIN ♡</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * PIXEL RPG ADVENTURE: THE QUEST FOR LOVE
+ * Complete 2D Pixel Art Platformer Engine + Chiptune Synthesizer + Boss AI
+ * ============================================================================
+ */
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Virtual internal resolution for crisp pixel art scaling
+const V_WIDTH = 800;
+const V_HEIGHT = 480;
+canvas.width = V_WIDTH;
+canvas.height = V_HEIGHT;
+
+// Disable smoothing for authentic pixel art look
+ctx.imageSmoothingEnabled = false;
+
+// ============================================================================
+// 1. RETRO CHIPTUNE AUDIO SYNTHESIZER (WEB AUDIO API)
+// ============================================================================
+class SoundSystem {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmInterval = null;
+        this.step = 0;
+        this.mode = 'adventure'; // 'adventure', 'boss', 'victory'
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggle() {
+        this.enabled = !this.enabled;
+        const btn = document.getElementById('sound-btn');
+        btn.textContent = this.enabled ? '♪ BGM: ON' : '♪ BGM: OFF';
+        if (!this.enabled) {
+            this.stopBGM();
+        } else {
+            this.startBGM(this.mode);
+        }
+    }
+
+    playTone(freq, type, duration, vol = 0.1, slideFreq = null) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+            }
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    sfxJump() { this.playTone(260, 'square', 0.18, 0.08, 560); }
+    sfxAttack() { this.playTone(480, 'triangle', 0.12, 0.12, 140); }
+    sfxHitEnemy() { this.playTone(180, 'sawtooth', 0.15, 0.12, 60); }
+    sfxPlayerHurt() { this.playTone(150, 'sawtooth', 0.3, 0.15, 50); }
+    sfxBossRoar() { this.playTone(220, 'sawtooth', 0.4, 0.12, 90); }
+    sfxCorrect() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => setTimeout(() => this.playTone(n, 'square', 0.2, 0.1), i * 90));
+    }
+    sfxWrong() {
+        if (!this.enabled || !this.ctx) return;
+        this.playTone(200, 'sawtooth', 0.2, 0.12, 140);
+        setTimeout(() => this.playTone(150, 'sawtooth', 0.3, 0.12, 100), 180);
+    }
+
+    startBGM(mode = 'adventure') {
+        this.mode = mode;
+        this.stopBGM();
+        if (!this.enabled) return;
+
+        // Cute upbeat chiptune melodies
+        const melodies = {
+            adventure: [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 987, 784, 659, 587],
+            boss: [330, 330, 392, 330, 440, 392, 349, 330, 293, 293, 349, 293, 392, 349, 330, 293],
+            victory: [523, 659, 784, 1046, 784, 1046, 1318, 1046, 880, 1046, 1318, 1567, 1318, 1046, 784, 1046]
+        };
+        const seq = melodies[mode] || melodies.adventure;
+        const tempo = mode === 'boss' ? 170 : 210;
+
+        this.bgmInterval = setInterval(() => {
+            if (!this.enabled || !this.ctx) return;
+            const note = seq[this.step % seq.length];
+            this.playTone(note, mode === 'boss' ? 'triangle' : 'sine', 0.18, 0.045);
+            if (this.step % 2 === 0) {
+                this.playTone(note / 2, 'triangle', 0.15, 0.03);
+            }
+            this.step++;
+        }, tempo);
+    }
+
+    stopBGM() {
+        if (this.bgmInterval) {
+            clearInterval(this.bgmInterval);
+            this.bgmInterval = null;
+        }
+    }
+}
+
+const sound = new SoundSystem();
+
+// ============================================================================
+// 2. LEVEL & ROMANTIC QUIZ DATA CONFIGURATION
+// ============================================================================
+const LEVELS = [
+    {
+        id: 1,
+        name: "LEVEL 1: THE SWEET FOREST",
+        shortName: "THE SWEET FOREST 🍫",
+        desc: "Hutan penuh pohon permen, bunga pastel, dan jamur manis. Kalahkan Boss Boby di ujung jalan!",
+        theme: "forest",
+        length: 2300,
+        bossName: "BOSS BOBY",
+        bossMaxHp: 80,
+        bossScale: 1.0,
+        bossSpeed: 2.3,
+        bossFireRate: 130,
+        quiz: {
+            question: "Pertanyaan pertama! Makanan manis apa yang pacarmu suka?",
+            options: ["Coklat", "Permen", "Es krim", "Donat"],
+            correct: "Coklat",
+            winText: "YEAYYY! Kamu masih ingat kesukaan aku! ❤️",
+            badgeText: "LEVEL 1 COMPLETED!",
+            wrongDialogs: [
+                "Yahhh, ga sayang aku yaaa? 😾",
+                "Kamuuu selingkuhhh yaaa?!",
+                "Masa gitu aja lupa sihhh 😭",
+                "Coba inget-inget lagi deh!"
+            ]
+        }
+    },
+    {
+        id: 2,
+        name: "LEVEL 2: THE CAT KINGDOM",
+        shortName: "THE CAT KINGDOM 🐱",
+        desc: "Kerajaan kucing dengan kastil megah dan awan lembut. Boss Boby kini jauh lebih lincah!",
+        theme: "kingdom",
+        length: 2600,
+        bossName: "SIR BOSS BOBY",
+        bossMaxHp: 120,
+        bossScale: 1.25,
+        bossSpeed: 3.1,
+        bossFireRate: 100,
+        quiz: {
+            question: "Hewan apa yang pacarmu suka?",
+            options: ["Kucing", "Anjing", "Kelinci", "Hamster"],
+            correct: "Kucing",
+            winText: "BENARRR! Kamu hafal banget sama aku! IHH LUCUUU ❤️",
+            badgeText: "LEVEL 2 COMPLETED!",
+            wrongDialogs: [
+                "Ga sayang aku lagiii yaaa? 😿",
+                "Kok bisa lupa sihhh?!",
+                "Kamuuu selingkuhhh yaa?!",
+                "Aku ngambek nihhh!"
+            ]
+        }
+    },
+    {
+        id: 3,
+        name: "LEVEL 3: THE LAST BATTLE",
+        shortName: "THE LAST BATTLE 🍣",
+        desc: "Dunia malam bertabur bintang romantis. Hadapi FINAL BOSS BOBY dalam pertarungan terakhir!",
+        theme: "night",
+        length: 2800,
+        bossName: "FINAL BOSS BOBY",
+        bossMaxHp: 170,
+        bossScale: 1.55,
+        bossSpeed: 3.8,
+        bossFireRate: 75,
+        quiz: {
+            question: "Sebutkan makanan kesukaan pacarmu!",
+            options: ["Sushi", "Pizza", "Burger", "Mie ayam"],
+            correct: "Sushi",
+            winText: "AAAA BENARRR! KAMU MEMANG PALING TAU AKU! 💗",
+            badgeText: "ALL LEVELS COMPLETED!",
+            wrongDialogs: [
+                "GA SAYANG AKU YAHAHA? 😭",
+                "KAMU KOK LUPA SIHHH?!",
+                "JANGAN-JANGAN ADA YANG LAIN?!",
+                "COBA LAGI, AKU TUNGGUIN!"
+            ]
+        }
+    }
+];
+
+// ============================================================================
+// 3. GAME STATE & INPUT HANDLING
+// ============================================================================
+const gameState = {
+    screen: 'start', // 'start', 'transition', 'playing', 'quiz', 'gameover', 'victory'
+    currentLevelIdx: 0,
+    cameraX: 0,
+    shakeTimer: 0,
+    shakeIntensity: 0,
+    bossActive: false,
+    bossDefeated: false,
+    frameCount: 0,
+    endingScene: false
+};
+
+const keys = {
+    left: false,
+    right: false,
+    up: false,
+    attack: false
+};
+
+// Keyboard Controls
+window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+        if (!keys.up && gameState.screen === 'playing') player.jump();
+        keys.up = true;
+    }
+    if (e.code === 'KeyJ' || e.code === 'KeyZ' || e.code === 'Enter') {
+        if (!keys.attack && gameState.screen === 'playing') player.attack();
+        keys.attack = true;
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.up = false;
+    if (e.code === 'KeyJ' || e.code === 'KeyZ' || e.code === 'Enter') keys.attack = false;
+});
+
+// Touch Controls Setup
+function bindTouchBtn(id, keyName, actionFn = null) {
+    const el = document.getElementById(id);
+    const startHandler = (e) => {
+        e.preventDefault();
+        el.classList.add('active');
+        if (actionFn && !keys[keyName] && gameState.screen === 'playing') actionFn();
+        keys[keyName] = true;
+    };
+    const endHandler = (e) => {
+        e.preventDefault();
+        el.classList.remove('active');
+        keys[keyName] = false;
+    };
+    el.addEventListener('touchstart', startHandler, { passive: false });
+    el.addEventListener('touchend', endHandler, { passive: false });
+    el.addEventListener('mousedown', startHandler);
+    el.addEventListener('mouseup', endHandler);
+    el.addEventListener('mouseleave', endHandler);
+}
+
+bindTouchBtn('btn-left', 'left');
+bindTouchBtn('btn-right', 'right');
+bindTouchBtn('btn-jump', 'up', () => player.jump());
+bindTouchBtn('btn-atk', 'attack', () => player.attack());
+
+// ============================================================================
+// 4. PARTICLE & FLOATING TEXT SYSTEM
+// ============================================================================
+let particles = [];
+let floatingTexts = [];
+
+function spawnParticles(x, y, color, count = 10, speed = 4, shape = 'square') {
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = (Math.random() * 0.7 + 0.3) * speed;
+        particles.push({
+            x, y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 1.5,
+            size: Math.floor(Math.random() * 4) + 3,
+            color,
+            life: 25 + Math.random() * 20,
+            maxLife: 45,
+            shape
+        });
+    }
+}
+
+function spawnFloatingText(x, y, text, color = '#fff') {
+    floatingTexts.push({
+        x, y,
+        text,
+        color,
+        vy: -1.3,
+        life: 45
+    });
+}
+
+function triggerShake(duration = 10, intensity = 5) {
+    gameState.shakeTimer = duration;
+    gameState.shakeIntensity = intensity;
+}
+
+// ============================================================================
+// 5. PIXEL ART SPRITE RENDERERS (PROCEDURAL HIGH-DETAIL PIXEL ART)
+// ============================================================================
+function drawPixelRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+// Draw Cute Hero Boy (Idle, Walk, Jump, Attack, Hurt)
+function drawHero(p) {
+    ctx.save();
+    const cx = Math.round(p.x + p.w / 2);
+    const cy = Math.round(p.y + p.h / 2);
+    ctx.translate(cx, cy);
+    if (p.facing === -1) ctx.scale(-1, 1);
+
+    // Invulnerability blink
+    if (p.invuln > 0 && Math.floor(p.invuln / 4) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+    }
+
+    const walkBob = (p.state === 'walk') ? Math.sin(gameState.frameCount * 0.35) * 3 : 0;
+    const idleBob = (p.state === 'idle') ? Math.sin(gameState.frameCount * 0.1) * 1.5 : 0;
+    const yOff = walkBob + idleBob;
+
+    // Shadow
+    drawPixelRect(-12, 20, 24, 5, 'rgba(0,0,0,0.35)');
+
+    // Cape / Scarf (flowing behind)
+    const scarfWave = Math.sin(gameState.frameCount * 0.25) * 3;
+    drawPixelRect(-18, -2 + yOff, 10, 14, '#ff4d6d');
+    drawPixelRect(-24, 2 + yOff + scarfWave, 8, 8, '#ff758f');
+
+    // Legs (animated)
+    if (p.state === 'walk') {
+        const legSwing = Math.sin(gameState.frameCount * 0.35) * 6;
+        drawPixelRect(-8 + legSwing, 10, 6, 12, '#2b2d42');
+        drawPixelRect(2 - legSwing, 10, 6, 12, '#1d1e2c');
+        // Shoes
+        drawPixelRect(-8 + legSwing, 19, 8, 4, '#fff');
+        drawPixelRect(2 - legSwing, 19, 8, 4, '#d9d9d9');
+    } else if (p.state === 'jump') {
+        drawPixelRect(-9, 8, 6, 10, '#2b2d42');
+        drawPixelRect(3, 11, 6, 10, '#1d1e2c');
+        drawPixelRect(-9, 16, 8, 4, '#fff');
+        drawPixelRect(3, 19, 8, 4, '#d9d9d9');
+    } else {
+        drawPixelRect(-8, 10, 6, 12, '#2b2d42');
+        drawPixelRect(2, 10, 6, 12, '#2b2d42');
+        drawPixelRect(-8, 19, 8, 4, '#fff');
+        drawPixelRect(2, 19, 8, 4, '#fff');
+    }
+
+    // Torso (Cute Jacket)
+    drawPixelRect(-10, -4 + yOff, 20, 16, '#4361ee');
+    drawPixelRect(-4, -4 + yOff, 8, 16, '#ffffff'); // White shirt inside
+    drawPixelRect(-2, 0 + yOff, 4, 4, '#ff6b9d'); // Heart emblem on shirt!
+
+    // Head
+    drawPixelRect(-12, -24 + yOff, 24, 20, '#ffcdb2'); // Face skin
+    // Blush cheeks
+    drawPixelRect(-10, -11 + yOff, 4, 3, '#ff8fa3');
+    drawPixelRect(6, -11 + yOff, 4, 3, '#ff8fa3');
+
+    // Eyes
+    drawPixelRect(3, -15 + yOff, 4, 5, '#1a1626');
+    drawPixelRect(4, -15 + yOff, 2, 2, '#ffffff'); // Eye shine
+
+    // Stylish Dark Brown Hair
+    drawPixelRect(-14, -28 + yOff, 28, 8, '#3d2c2e');
+    drawPixelRect(-15, -24 + yOff, 6, 12, '#3d2c2e');
+    drawPixelRect(8, -24 + yOff, 6, 6, '#3d2c2e');
+    drawPixelRect(-6, -31 + yOff, 10, 4, '#594144'); // Hair highlight
+
+    // Sword & Attack Slash
+    if (p.attackTimer > 0) {
+        // Swinging Heart Blade
+        drawPixelRect(10, -4 + yOff, 28, 6, '#fff');
+        drawPixelRect(14, -2 + yOff, 22, 2, '#ff6b9d');
+        drawPixelRect(8, -9 + yOff, 4, 16, '#ffd166'); // Hilt
+
+        // Crescent Slash Wave Effect
+        ctx.fillStyle = 'rgba(255, 194, 209, 0.85)';
+        ctx.beginPath();
+        ctx.arc(16, 0 + yOff, 34, -Math.PI * 0.4, Math.PI * 0.4);
+        ctx.lineTo(16, 0 + yOff);
+        ctx.fill();
+    } else {
+        // Holding sword casually
+        drawPixelRect(10, -12 + yOff, 5, 18, '#e0fbfc');
+        drawPixelRect(8, 2 + yOff, 9, 4, '#ffd166');
+    }
+
+    ctx.restore();
+}
+
+// Draw BOSS BOBY (Cute Chubby Orange Cat!)
+function drawBossBoby(b, friendlyMode = false) {
+    ctx.save();
+    const cx = Math.round(b.x + b.w / 2);
+    const cy = Math.round(b.y + b.h / 2);
+    ctx.translate(cx, cy);
+    ctx.scale(b.facing * b.scale, b.scale);
+
+    // Hit flash
+    if (b.hurtTimer > 0 && Math.floor(b.hurtTimer / 2) % 2 === 0) {
+        ctx.filter = 'brightness(2.2)';
+    }
+
+    const bounce = Math.abs(Math.sin(gameState.frameCount * 0.12)) * 4;
+    const isAngry = !friendlyMode && (b.hp < b.maxHp * 0.5);
+
+    // Ground Shadow
+    drawPixelRect(-26, 26, 52, 8, 'rgba(0,0,0,0.35)');
+
+    // Swinging Fluffy Orange Tail
+    const tailWag = Math.sin(gameState.frameCount * 0.2) * 8;
+    drawPixelRect(-34, 4 - bounce, 14, 10, '#ff9f1c');
+    drawPixelRect(-42, -4 - bounce + tailWag * 0.5, 12, 12, '#ffbf69');
+    drawPixelRect(-44, -6 - bounce + tailWag * 0.5, 6, 6, '#ffffff'); // White tail tip
+
+    // Chubby Round Body
+    drawPixelRect(-24, -14 - bounce, 48, 40, '#ff9f1c');
+    drawPixelRect(-28, -8 - bounce, 56, 28, '#ff9f1c');
+    // Cream Belly Patch
+    drawPixelRect(-16, -4 - bounce, 32, 26, '#fff3b0');
+
+    // Tabby Stripes on Back
+    drawPixelRect(-26, -6 - bounce, 8, 4, '#d97706');
+    drawPixelRect(-26, 2 - bounce, 8, 4, '#d97706');
+
+    // Cute Stubby Paws
+    const pawMove = Math.sin(gameState.frameCount * 0.25) * 3;
+    drawPixelRect(-18 + pawMove, 22, 12, 8, '#ffffff');
+    drawPixelRect(6 - pawMove, 22, 12, 8, '#ffffff');
+
+    // Big Round Cat Head
+    drawPixelRect(-24, -36 - bounce, 48, 28, '#ff9f1c');
+    drawPixelRect(-26, -32 - bounce, 52, 20, '#ff9f1c');
+
+    // Forehead Tabby Stripes
+    drawPixelRect(-3, -36 - bounce, 6, 7, '#d97706');
+    drawPixelRect(-11, -35 - bounce, 4, 5, '#d97706');
+    drawPixelRect(7, -35 - bounce, 4, 5, '#d97706');
+
+    // Pointy Cat Ears
+    drawPixelRect(-22, -46 - bounce, 12, 12, '#ff9f1c');
+    drawPixelRect(-19, -43 - bounce, 6, 7, '#ff8fa3'); // Pink inner ear
+    drawPixelRect(10, -46 - bounce, 12, 12, '#ff9f1c');
+    drawPixelRect(13, -43 - bounce, 6, 7, '#ff8fa3');
+
+    // Crown on Level 2 & 3
+    if (b.level >= 2 && !friendlyMode) {
+        drawPixelRect(-10, -54 - bounce, 20, 8, '#ffd166');
+        drawPixelRect(-10, -58 - bounce, 4, 4, '#ffd166');
+        drawPixelRect(-2, -58 - bounce, 4, 4, '#ffd166');
+        drawPixelRect(6, -58 - bounce, 4, 4, '#ffd166');
+        drawPixelRect(-2, -52 - bounce, 4, 4, '#ff4d6d'); // Ruby gem
+    }
+
+    // Big Adorable Eyes
+    if (friendlyMode) {
+        // Happy closed eyes ^_^
+        drawPixelRect(-16, -24 - bounce, 10, 3, '#1a1626');
+        drawPixelRect(6, -24 - bounce, 10, 3, '#1a1626');
+    } else {
+        drawPixelRect(-16, -28 - bounce, 10, 10, '#1a1626');
+        drawPixelRect(6, -28 - bounce, 10, 10, '#1a1626');
+        // Big Sparkly Anime Eye Highlights
+        drawPixelRect(-14, -27 - bounce, 4, 4, '#ffffff');
+        drawPixelRect(-9, -22 - bounce, 2, 2, '#ffffff');
+        drawPixelRect(8, -27 - bounce, 4, 4, '#ffffff');
+        drawPixelRect(13, -22 - bounce, 2, 2, '#ffffff');
+
+        // Angry Eyebrows if HP < 50%
+        if (isAngry) {
+            drawPixelRect(-16, -31 - bounce, 11, 3, '#9b2226');
+            drawPixelRect(5, -31 - bounce, 11, 3, '#9b2226');
+            // Angry vein mark
+            drawPixelRect(16, -35 - bounce, 6, 2, '#ff4d6d');
+            drawPixelRect(18, -37 - bounce, 2, 6, '#ff4d6d');
+        }
+    }
+
+    // Pink Blush Cheeks
+    drawPixelRect(-22, -18 - bounce, 6, 4, '#ff758f');
+    drawPixelRect(16, -18 - bounce, 6, 4, '#ff758f');
+
+    // Cute Cat Nose & ":3" Mouth
+    drawPixelRect(-2, -18 - bounce, 4, 3, '#ff4d6d');
+    drawPixelRect(-6, -15 - bounce, 4, 2, '#1a1626');
+    drawPixelRect(2, -15 - bounce, 4, 2, '#1a1626');
+    drawPixelRect(-2, -15 - bounce, 4, 2, '#1a1626');
+
+    ctx.restore();
+}
+
+// ============================================================================
+// 6. ENTITIES: PLAYER, PLATFORMS, MINIONS, PROJECTILES, BOSS
+// ============================================================================
+const GROUND_Y = 400;
+
+const player = {
+    x: 80,
+    y: GROUND_Y - 46,
+    w: 28,
+    h: 46,
+    vx: 0,
+    vy: 0,
+    speed: 4.3,
+    jumpForce: -11.5,
+    grounded: false,
+    facing: 1,
+    hp: 5,
+    maxHp: 5,
+    invuln: 0,
+    attackTimer: 0,
+    attackCooldown: 0,
+    state: 'idle',
+
+    reset() {
+        this.x = 80;
+        this.y = GROUND_Y - this.h;
+        this.vx = 0;
+        this.vy = 0;
+        this.hp = this.maxHp;
+        this.invuln = 0;
+        this.attackTimer = 0;
+        this.facing = 1;
+        updatePlayerHeartsUI();
+    },
+
+    jump() {
+        if (this.grounded) {
+            this.vy = this.jumpForce;
+            this.grounded = false;
+            sound.sfxJump();
+            spawnParticles(this.x + this.w / 2, this.y + this.h, '#ffffff', 6, 2.5);
+        }
+    },
+
+    attack() {
+        if (this.attackCooldown <= 0) {
+            this.attackTimer = 14;
+            this.attackCooldown = 22;
+            sound.sfxAttack();
+            const hitX = this.facing === 1 ? this.x + this.w + 18 : this.x - 18;
+            spawnParticles(hitX, this.y + 20, '#ff6b9d', 7, 3, 'heart');
+        }
+    },
+
+    takeDamage(amount = 1) {
+        if (this.invuln > 0) return;
+        this.hp = Math.max(0, this.hp - amount);
+        this.invuln = 65;
+        this.vy = -6;
+        sound.sfxPlayerHurt();
+        triggerShake(12, 6);
+        spawnParticles(this.x + this.w / 2, this.y + this.h / 2, '#ff4d6d', 14, 4);
+        spawnFloatingText(this.x, this.y - 10, '-1 HP', '#ff4d6d');
+        updatePlayerHeartsUI();
+
+        if (this.hp <= 0) {
+            triggerGameOver();
+        }
+    },
+
+    update(platforms, levelWidth) {
+        if (this.invuln > 0) this.invuln--;
+        if (this.attackTimer > 0) this.attackTimer--;
+        if (this.attackCooldown > 0) this.attackCooldown--;
+
+        // Horizontal movement
+        if (keys.left) {
+            this.vx = -this.speed;
+            this.facing = -1;
+        } else if (keys.right) {
+            this.vx = this.speed;
+            this.facing = 1;
+        } else {
+            this.vx *= 0.75;
+            if (Math.abs(this.vx) < 0.2) this.vx = 0;
+        }
+
+        this.x += this.vx;
+
+        // Arena boundaries
+        const minX = gameState.bossActive ? levelWidth - V_WIDTH + 20 : 10;
+        const maxX = levelWidth - this.w - 10;
+        if (this.x < minX) this.x = minX;
+        if (this.x > maxX) this.x = maxX;
+
+        // Gravity & vertical movement
+        this.vy += 0.55;
+        this.y += this.vy;
+        this.grounded = false;
+
+        // Ground collision
+        if (this.y + this.h >= GROUND_Y) {
+            this.y = GROUND_Y - this.h;
+            this.vy = 0;
+            this.grounded = true;
+        }
+
+        // One-way platform collision
+        if (this.vy >= 0) {
+            for (const plat of platforms) {
+                if (
+                    this.x + this.w > plat.x &&
+                    this.x < plat.x + plat.w &&
+                    this.y + this.h >= plat.y &&
+                    this.y + this.h - this.vy <= plat.y + 8
+                ) {
+                    this.y = plat.y - this.h;
+                    this.vy = 0;
+                    this.grounded = true;
+                }
+            }
+        }
+
+        // Update Animation State
+        if (!this.grounded) {
+            this.state = 'jump';
+        } else if (Math.abs(this.vx) > 0.5) {
+            this.state = 'walk';
+        } else {
+            this.state = 'idle';
+        }
+    }
+};
+
+let platforms = [];
+let enemies = [];
+let collectibles = [];
+let projectiles = [];
+let boss = null;
+
+function buildLevelObjects(lvlConfig) {
+    platforms = [];
+    enemies = [];
+    collectibles = [];
+    projectiles = [];
+
+    const len = lvlConfig.length;
+    const arenaStart = len - V_WIDTH;
+
+    // Generate Floating Platforms along the path
+    let px = 260;
+    while (px < arenaStart - 160) {
+        const pw = 110 + Math.random() * 60;
+        const py = 265 + (Math.sin(px * 0.01) * 45);
+        platforms.push({ x: px, y: py, w: pw, h: 18 });
+
+        // Place cute heart heal or star on some platforms
+        if (Math.random() < 0.45) {
+            collectibles.push({
+                x: px + pw / 2 - 10,
+                y: py - 28,
+                w: 20,
+                h: 20,
+                type: 'heart',
+                collected: false
+            });
+        }
+
+        // Place Cute Minion Enemies
+        if (Math.random() < 0.75) {
+            enemies.push({
+                x: px + 20,
+                y: GROUND_Y - 30,
+                w: 30,
+                h: 30,
+                minX: px - 60,
+                maxX: px + pw + 60,
+                vx: (1.2 + lvlConfig.id * 0.35) * (Math.random() < 0.5 ? 1 : -1),
+                hp: 1 + Math.floor(lvlConfig.id / 2),
+                hurtTimer: 0,
+                type: lvlConfig.theme
+            });
+        }
+
+        px += 260 + Math.random() * 80;
+    }
+
+    // Add 2 platforms inside Boss Arena for tactical jumping
+    platforms.push({ x: arenaStart + 90, y: 285, w: 130, h: 18 });
+    platforms.push({ x: len - 220, y: 285, w: 130, h: 18 });
+
+    // Setup Boss Boby at the end of the level
+    const bW = 56 * lvlConfig.bossScale;
+    const bH = 68 * lvlConfig.bossScale;
+    boss = {
+        x: len - 180,
+        y: GROUND_Y - bH,
+        w: bW,
+        h: bH,
+        vx: -lvlConfig.bossSpeed,
+        vy: 0,
+        facing: -1,
+        hp: lvlConfig.bossMaxHp,
+        maxHp: lvlConfig.bossMaxHp,
+        scale: lvlConfig.bossScale,
+        speed: lvlConfig.bossSpeed,
+        fireRate: lvlConfig.bossFireRate,
+        fireTimer: 60,
+        jumpTimer: 90,
+        hurtTimer: 0,
+        level: lvlConfig.id,
+        arenaMinX: arenaStart + 20,
+        arenaMaxX: len - bW - 20
+    };
+}
+
+// ============================================================================
+// 7. PARALLAX BACKGROUNDS (3 UNIQUE PIXEL ART WORLDS)
+// ============================================================================
+function drawBackground(theme, camX) {
+    if (theme === 'forest') {
+        // Level 1: Pastel Sweet Forest
+        const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        grad.addColorStop(0, '#ffcad4');
+        grad.addColorStop(0.6, '#ffe5ec');
+        grad.addColorStop(1, '#d8f3dc');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, V_WIDTH, GROUND_Y);
+
+        // Distant Pastel Hills
+        ctx.fillStyle = '#b7e4c7';
+        for (let i = -1; i < 6; i++) {
+            const hx = i * 240 - ((camX * 0.2) % 240);
+            ctx.beginPath();
+            ctx.arc(hx + 120, GROUND_Y, 150, Math.PI, 0);
+            ctx.fill();
+        }
+
+        // Candy Trees & Giant Mushrooms (Midground)
+        for (let i = -1; i < 8; i++) {
+            const tx = i * 180 - ((camX * 0.5) % 180);
+            // Tree trunk
+            drawPixelRect(tx + 40, GROUND_Y - 120, 18, 120, '#9c6644');
+            // Pink Cotton Candy Foliage
+            drawPixelRect(tx + 12, GROUND_Y - 165, 74, 52, '#ff8fa3');
+            drawPixelRect(tx + 22, GROUND_Y - 180, 54, 20, '#ffb3c1');
+            // Giant Cute Mushroom
+            drawPixelRect(tx + 115, GROUND_Y - 40, 14, 40, '#fff3b0');
+            drawPixelRect(tx + 102, GROUND_Y - 58, 40, 20, '#ff4d6d');
+            drawPixelRect(tx + 110, GROUND_Y - 53, 6, 6, '#fff');
+            drawPixelRect(tx + 126, GROUND_Y - 50, 6, 6, '#fff');
+        }
+
+        // Ground (Chocolate Soil + Mint Grass)
+        drawPixelRect(0, GROUND_Y, V_WIDTH, V_HEIGHT - GROUND_Y, '#6f4518');
+        drawPixelRect(0, GROUND_Y, V_WIDTH, 16, '#52b788');
+        drawPixelRect(0, GROUND_Y + 16, V_WIDTH, 6, '#40916c');
+
+    } else if (theme === 'kingdom') {
+        // Level 2: The Cat Kingdom
+        const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        grad.addColorStop(0, '#90e0ef');
+        grad.addColorStop(0.7, '#caf0f8');
+        grad.addColorStop(1, '#ffffff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, V_WIDTH, GROUND_Y);
+
+        // Fluffy Pixel Clouds
+        for (let i = -1; i < 6; i++) {
+            const cx = i * 220 - ((camX * 0.15) % 220);
+            drawPixelRect(cx + 20, 60, 80, 24, '#ffffff');
+            drawPixelRect(cx + 35, 46, 50, 16, '#ffffff');
+        }
+
+        // Distant Cat Castles
+        for (let i = -1; i < 5; i++) {
+            const kx = i * 320 - ((camX * 0.35) % 320);
+            drawPixelRect(kx + 40, GROUND_Y - 170, 90, 170, '#e0aaff');
+            // Cat ears on castle tower!
+            drawPixelRect(kx + 40, GROUND_Y - 190, 20, 20, '#c77dff');
+            drawPixelRect(kx + 110, GROUND_Y - 190, 20, 20, '#c77dff');
+            // Castle Window
+            drawPixelRect(kx + 75, GROUND_Y - 130, 20, 30, '#ffd166');
+        }
+
+        // Ground (Royal Brick + Lush Green Grass)
+        drawPixelRect(0, GROUND_Y, V_WIDTH, V_HEIGHT - GROUND_Y, '#9d4edd');
+        drawPixelRect(0, GROUND_Y, V_WIDTH, 16, '#70e000');
+        drawPixelRect(0, GROUND_Y + 16, V_WIDTH, 6, '#38b000');
+
+    } else {
+        // Level 3: Romantic Starry Night
+        const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        grad.addColorStop(0, '#10002b');
+        grad.addColorStop(0.5, '#240046');
+        grad.addColorStop(1, '#5a189a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, V_WIDTH, GROUND_Y);
+
+        // Big Romantic Full Moon
+        ctx.fillStyle = '#fff3b0';
+        ctx.beginPath();
+        ctx.arc(640 - (camX * 0.04), 95, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twinkling Stars
+        for (let i = 0; i < 35; i++) {
+            const sx = ((i * 97) - Math.floor(camX * 0.1)) % V_WIDTH;
+            const sy = (i * 53) % 280;
+            const twinkle = Math.sin(gameState.frameCount * 0.1 + i) > 0 ? 4 : 2;
+            drawPixelRect(sx < 0 ? sx + V_WIDTH : sx, sy, twinkle, twinkle, i % 3 === 0 ? '#ff8fa3' : '#ffffff');
+        }
+
+        // Romantic Heart Lantern Pillars
+        for (let i = -1; i < 7; i++) {
+            const lx = i * 200 - ((camX * 0.5) % 200);
+            drawPixelRect(lx + 60, GROUND_Y - 110, 8, 110, '#3c096c');
+            drawPixelRect(lx + 52, GROUND_Y - 126, 24, 18, '#ff6b9d');
+            drawPixelRect(lx + 56, GROUND_Y - 122, 16, 10, '#ffd166');
+        }
+
+        // Ground (Starlight Crystal Turf)
+        drawPixelRect(0, GROUND_Y, V_WIDTH, V_HEIGHT - GROUND_Y, '#240046');
+        drawPixelRect(0, GROUND_Y, V_WIDTH, 16, '#ff6b9d');
+        drawPixelRect(0, GROUND_Y + 16, V_WIDTH, 6, '#c9184a');
+    }
+}
+
+// ============================================================================
+// 8. CORE GAMEPLAY LOOP & COLLISIONS
+// ============================================================================
+function checkAABB(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function updateGame() {
+    gameState.frameCount++;
+
+    if (gameState.shakeTimer > 0) gameState.shakeTimer--;
+
+    // Ending scene cute animation
+    if (gameState.endingScene) {
+        if (gameState.frameCount % 8 === 0) {
+            spawnParticles(Math.random() * V_WIDTH, Math.random() * 250,
+                ['#ff6b9d', '#ffd166', '#06d6a0', '#ffffff'][Math.floor(Math.random() * 4)],
+                4, 2.5, 'heart');
+        }
+        updateParticles();
+        return;
+    }
+
+    if (gameState.screen !== 'playing') return;
+
+    const lvl = LEVELS[gameState.currentLevelIdx];
+    player.update(platforms, lvl.length);
+
+    // Camera Follow Logic (Locks when Boss Battle starts)
+    const arenaStart = lvl.length - V_WIDTH;
+    if (!gameState.bossActive) {
+        const targetCam = player.x - V_WIDTH * 0.35;
+        gameState.cameraX += (targetCam - gameState.cameraX) * 0.12;
+        if (gameState.cameraX < 0) gameState.cameraX = 0;
+        if (gameState.cameraX >= arenaStart) {
+            gameState.cameraX = arenaStart;
+            activateBossFight();
+        }
+    } else {
+        gameState.cameraX = arenaStart;
+    }
+
+    // Player Attack Hitbox
+    const attackBox = player.attackTimer > 0 ? {
+        x: player.facing === 1 ? player.x + player.w - 4 : player.x - 42,
+        y: player.y - 6,
+        w: 46,
+        h: player.h + 12
+    } : null;
+
+    // Update Minion Enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (en.hurtTimer > 0) en.hurtTimer--;
+        en.x += en.vx;
+        if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+
+        // Player slashes minion
+        if (attackBox && en.hurtTimer <= 0 && checkAABB(attackBox, en)) {
+            en.hp--;
+            en.hurtTimer = 15;
+            sound.sfxHitEnemy();
+            spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#ffd166', 10, 3.5);
+            if (en.hp <= 0) {
+                spawnFloatingText(en.x, en.y, 'POOF! ♥', '#ffd166');
+                enemies.splice(i, 1);
+                continue;
+            }
+        }
+
+        // Minion touches player
+        if (checkAABB(player, en)) {
+            player.takeDamage(1);
+        }
+    }
+
+    // Update Heart Collectibles
+    for (const item of collectibles) {
+        if (!item.collected && checkAABB(player, item)) {
+            item.collected = true;
+            if (player.hp < player.maxHp) {
+                player.hp++;
+                updatePlayerHeartsUI();
+                spawnFloatingText(item.x, item.y, '+1 HP ♥', '#06d6a0');
+            } else {
+                spawnFloatingText(item.x, item.y, 'FULL HP ♥', '#ffd166');
+            }
+            sound.sfxCorrect();
+            spawnParticles(item.x + 10, item.y + 10, '#ff6b9d', 10, 3, 'heart');
+        }
+    }
+
+    // Update Boss Boby AI
+    if (gameState.bossActive && !gameState.bossDefeated && boss) {
+        if (boss.hurtTimer > 0) boss.hurtTimer--;
+
+        // Enrage speed boost below 50% HP
+        const rageMult = boss.hp < boss.maxHp * 0.5 ? 1.35 : 1.0;
+
+        // Move & Patrol / Chase
+        boss.x += boss.vx * rageMult;
+        if (boss.x <= boss.arenaMinX) {
+            boss.x = boss.arenaMinX;
+            boss.vx = Math.abs(boss.speed);
+        } else if (boss.x >= boss.arenaMaxX) {
+            boss.x = boss.arenaMaxX;
+            boss.vx = -Math.abs(boss.speed);
+        }
+        boss.facing = player.x < boss.x ? -1 : 1;
+
+        // Boss Jumping
+        boss.jumpTimer--;
+        if (boss.jumpTimer <= 0 && boss.y + boss.h >= GROUND_Y - 2) {
+            boss.vy = -10.5;
+            boss.jumpTimer = Math.floor((85 + Math.random() * 60) / rageMult);
+        }
+
+        boss.vy += 0.5;
+        boss.y += boss.vy;
+        if (boss.y + boss.h >= GROUND_Y) {
+            boss.y = GROUND_Y - boss.h;
+            boss.vy = 0;
+        }
+
+        // Boss Cute Energy Projectile Attack
+        boss.fireTimer--;
+        if (boss.fireTimer <= 0) {
+            boss.fireTimer = Math.floor(boss.fireRate / rageMult);
+            const projX = boss.x + boss.w / 2;
+            const projY = boss.y + boss.h * 0.55;
+            const angle = Math.atan2((player.y + 20) - projY, (player.x + 14) - projX);
+            const spd = 4.2 + lvl.id * 0.6;
+
+            projectiles.push({
+                x: projX,
+                y: projY,
+                vx: Math.cos(angle) * spd,
+                vy: Math.sin(angle) * spd,
+                r: 9 + lvl.id * 2,
+                color: lvl.id === 3 ? '#ff4d6d' : '#ff9f1c'
+            });
+
+            // Level 3 Final Boss fires a spread of 2 cute yarn energy orbs!
+            if (lvl.id === 3) {
+                projectiles.push({
+                    x: projX,
+                    y: projY,
+                    vx: Math.cos(angle - 0.25) * spd,
+                    vy: Math.sin(angle - 0.25) * spd,
+                    r: 10,
+                    color: '#ffd166'
+                });
+            }
+        }
+
+        // Player slashes Boss Boby
+        if (attackBox && boss.hurtTimer <= 0 && checkAABB(attackBox, boss)) {
+            const dmg = 16;
+            boss.hp = Math.max(0, boss.hp - dmg);
+            boss.hurtTimer = 16;
+            sound.sfxHitEnemy();
+            triggerShake(6, 4);
+            spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ffd166', 14, 4.5);
+            spawnFloatingText(boss.x + boss.w / 2, boss.y, `-${dmg}`, '#ffd166');
+            updateBossUI();
+
+            if (boss.hp <= 0) {
+                defeatBoss();
+            }
+        }
+
+        // Boss body collision with player
+        if (checkAABB(player, boss)) {
+            player.takeDamage(1);
+        }
+    }
+
+    // Update Projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        const pr = projectiles[i];
+        pr.x += pr.vx;
+        pr.y += pr.vy;
+
+        // Player can deflect projectiles with sword!
+        if (attackBox && checkAABB(attackBox, { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 })) {
+            spawnParticles(pr.x, pr.y, '#ffffff', 8, 3);
+            spawnFloatingText(pr.x, pr.y, 'BLOCK!', '#06d6a0');
+            sound.sfxHitEnemy();
+            projectiles.splice(i, 1);
+            continue;
+        }
+
+        // Projectile hits player
+        if (checkAABB(player, { x: pr.x - pr.r + 3, y: pr.y - pr.r + 3, w: pr.r * 2 - 6, h: pr.r * 2 - 6 })) {
+            player.takeDamage(1);
+            projectiles.splice(i, 1);
+            continue;
+        }
+
+        // Out of bounds
+        if (pr.y > GROUND_Y || pr.x < gameState.cameraX - 50 || pr.x > gameState.cameraX + V_WIDTH + 50) {
+            projectiles.splice(i, 1);
+        }
+    }
+
+    updateParticles();
+}
+
+function updateParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.12;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.life--;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+}
+
+// ============================================================================
+// 9. RENDER PIPELINE
+// ============================================================================
+function renderGame() {
+    ctx.save();
+
+    // Screen Shake Effect
+    if (gameState.shakeTimer > 0) {
+        const dx = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
+        ctx.translate(dx, dy);
+    }
+
+    // Special Romantic Final Ending Canvas Render
+    if (gameState.endingScene) {
+        drawBackground('night', gameState.frameCount * 0.5);
+        // Hero Boy & Friendly Little Cat Boby standing together!
+        const heroEnd = { x: V_WIDTH / 2 - 55, y: GROUND_Y - 46, w: 28, h: 46, facing: 1, invuln: 0, state: 'idle', attackTimer: 0 };
+        const bobyEnd = { x: V_WIDTH / 2 + 15, y: GROUND_Y - 48, w: 40, h: 48, facing: -1, scale: 0.72, hp: 100, maxHp: 100, hurtTimer: 0, level: 1 };
+        drawHero(heroEnd);
+        drawBossBoby(bobyEnd, true);
+
+        // Floating Big Pixel Heart above them
+        const beat = Math.sin(gameState.frameCount * 0.12) * 4;
+        ctx.font = '28px "Press Start 2P"';
+        ctx.fillStyle = '#ff6b9d';
+        ctx.textAlign = 'center';
+        ctx.fillText('❤️', V_WIDTH / 2, GROUND_Y - 85 + beat);
+
+        drawParticlesScreenSpace();
+        ctx.restore();
+        return;
+    }
+
+    const lvl = LEVELS[gameState.currentLevelIdx];
+    drawBackground(lvl.theme, gameState.cameraX);
+
+    ctx.save();
+    ctx.translate(-Math.round(gameState.cameraX), 0);
+
+    // Draw Floating Platforms
+    for (const plat of platforms) {
+        drawPixelRect(plat.x, plat.y, plat.w, plat.h, '#ffd166');
+        drawPixelRect(plat.x, plat.y, plat.w, 6, '#ffffff');
+        drawPixelRect(plat.x + 4, plat.y + plat.h - 4, plat.w - 8, 4, '#d97706');
+    }
+
+    // Draw Heart Collectibles
+    for (const item of collectibles) {
+        if (item.collected) continue;
+        const bob = Math.sin(gameState.frameCount * 0.15) * 4;
+        ctx.font = '18px Arial';
+        ctx.fillText('❤️', item.x, item.y + 16 + bob);
+    }
+
+    // Draw Minion Enemies (Cute Angry Slimes / Candies)
+    for (const en of enemies) {
+        const bounce = Math.abs(Math.sin(gameState.frameCount * 0.18)) * 4;
+        drawPixelRect(en.x, en.y + bounce, en.w, en.h - bounce, en.hurtTimer > 0 ? '#fff' : '#ff4d6d');
+        drawPixelRect(en.x + 4, en.y + 4 + bounce, en.w - 8, 6, '#ff8fa3');
+        // Eyes
+        drawPixelRect(en.x + 6, en.y + 12 + bounce, 4, 5, '#1a1626');
+        drawPixelRect(en.x + 20, en.y + 12 + bounce, 4, 5, '#1a1626');
+    }
+
+    // Draw Boss Boby
+    if (boss && !gameState.bossDefeated) {
+        drawBossBoby(boss, false);
+    }
+
+    // Draw Hero
+    drawHero(player);
+
+    // Draw Boss Projectiles (Glowing Yarn / Energy Orbs)
+    for (const pr of projectiles) {
+        ctx.fillStyle = pr.color;
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pr.x - 2, pr.y - 2, pr.r * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Draw World-Space Particles & Floating Texts
+    for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        if (pt.shape === 'heart') {
+            ctx.font = `${pt.size * 2.5}px Arial`;
+            ctx.fillText('♥', pt.x, pt.y);
+        } else {
+            drawPixelRect(pt.x, pt.y, pt.size, pt.size, pt.color);
+        }
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = '11px "Press Start 2P"';
+    ctx.textAlign = 'center';
+    for (const ft of floatingTexts) {
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    ctx.restore();
+    ctx.restore();
+}
+
+function drawParticlesScreenSpace() {
+    for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.font = `${pt.size * 3}px Arial`;
+        ctx.fillText('❤️', pt.x, pt.y);
+    }
+    ctx.globalAlpha = 1;
+}
+
+// ============================================================================
+// 10. UI & PROGRESSION FLOW
+// ============================================================================
+function updatePlayerHeartsUI() {
+    const container = document.getElementById('player-hearts');
+    container.innerHTML = '';
+    for (let i = 0; i < player.maxHp; i++) {
+        const span = document.createElement('span');
+        span.style.fontSize = '15px';
+        span.textContent = i < player.hp ? '❤️' : '🖤';
+        container.appendChild(span);
+    }
+}
+
+function updateBossUI() {
+    if (!boss) return;
+    const pct = Math.max(0, (boss.hp / boss.maxHp) * 100);
+    document.getElementById('boss-hp-fill').style.width = `${pct}%`;
+    document.getElementById('boss-hp-text').textContent = `${boss.hp}/${boss.maxHp}`;
+}
+
+function activateBossFight() {
+    gameState.bossActive = true;
+    const lvl = LEVELS[gameState.currentLevelIdx];
+    sound.startBGM('boss');
+    sound.sfxBossRoar();
+
+    const bossHud = document.getElementById('boss-hud');
+    document.getElementById('boss-name-label').textContent = `🐈 ${lvl.bossName}`;
+    updateBossUI();
+    bossHud.classList.remove('hidden');
+
+    const banner = document.getElementById('boss-banner');
+    document.getElementById('boss-banner-text').textContent = `⚠️ ${lvl.bossName} APPEARS! ⚠️`;
+    banner.classList.remove('hidden');
+    // Reset banner CSS animation
+    banner.style.animation = 'none';
+    banner.offsetHeight;
+    banner.style.animation = null;
+    setTimeout(() => banner.classList.add('hidden'), 2500);
+}
+
+function defeatBoss() {
+    gameState.bossDefeated = true;
+    projectiles = [];
+    document.getElementById('boss-hud').classList.add('hidden');
+    sound.sfxCorrect();
+    triggerShake(18, 8);
+    spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ff6b9d', 35, 6, 'heart');
+    spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ffd166', 30, 6, 'square');
+
+    // Pause game after short victory burst & open Romantic Quiz
+    setTimeout(() => {
+        openRomanticQuiz();
+    }, 1100);
+}
+
+function openRomanticQuiz() {
+    gameState.screen = 'quiz';
+    const lvl = LEVELS[gameState.currentLevelIdx];
+    const qData = lvl.quiz;
+
+    document.getElementById('quiz-title').textContent = `${lvl.bossName} DIKALAHKAN! 🐱✨`;
+    document.getElementById('quiz-question').textContent = qData.question;
+
+    const feedback = document.getElementById('quiz-feedback');
+    feedback.classList.add('hidden');
+    feedback.className = 'dialog-feedback hidden';
+
+    const nextBtn = document.getElementById('next-level-btn');
+    nextBtn.classList.add('hidden');
+
+    const optsContainer = document.getElementById('quiz-options');
+    optsContainer.innerHTML = '';
+
+    qData.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-btn';
+        btn.textContent = opt;
+        btn.onclick = () => handleQuizAnswer(opt, qData, btn);
+        optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-screen').classList.remove('hidden');
+}
+
+function handleQuizAnswer(selected, qData, btnEl) {
+    const feedback = document.getElementById('quiz-feedback');
+    const nextBtn = document.getElementById('next-level-btn');
+
+    if (selected === qData.correct) {
+        sound.sfxCorrect();
+        feedback.className = 'dialog-feedback feedback-right';
+        feedback.innerHTML = `<div>${qData.winText}<br><strong style="color:#ffd166; font-family:'Press Start 2P'; font-size:12px; display:block; margin-top:6px;">${qData.badgeText}</strong></div>`;
+        feedback.classList.remove('hidden');
+
+        // Disable all option buttons once answered right
+        document.querySelectorAll('.quiz-btn').forEach(b => {
+            b.disabled = true;
+            if (b.textContent === qData.correct) {
+                b.style.background = '#06d6a0';
+                b.style.color = '#1a1626';
+            }
+        });
+
+        nextBtn.textContent = gameState.currentLevelIdx < LEVELS.length - 1
+            ? 'LANJUT LEVEL BERIKUTNYA ▶'
+            : 'BUKA KEJUTAN TERAKHIR ❤️';
+        nextBtn.classList.remove('hidden');
+    } else {
+        sound.sfxWrong();
+        const randomDialog = qData.wrongDialogs[Math.floor(Math.random() * qData.wrongDialogs.length)];
+        feedback.className = 'dialog-feedback feedback-wrong';
+        feedback.textContent = randomDialog;
+        feedback.classList.remove('hidden');
+
+        // Re-trigger shake animation
+        feedback.style.animation = 'none';
+        feedback.offsetHeight;
+        feedback.style.animation = null;
+    }
+}
+
+function startLevel(idx) {
+    gameState.currentLevelIdx = idx;
+    gameState.cameraX = 0;
+    gameState.bossActive = false;
+    gameState.bossDefeated = false;
+    gameState.endingScene = false;
+
+    const lvl = LEVELS[idx];
+    player.reset();
+    buildLevelObjects(lvl);
+
+    document.getElementById('hud-level-name').textContent = lvl.name;
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('gameover-screen').classList.add('hidden');
+    document.getElementById('victory-screen').classList.add('hidden');
+
+    // Show Stage Transition Screen briefly
+    gameState.screen = 'transition';
+    document.getElementById('trans-stage').textContent = `STAGE ${lvl.id} OF 3`;
+    document.getElementById('trans-title').textContent = lvl.shortName;
+    document.getElementById('trans-desc').textContent = lvl.desc;
+    document.getElementById('transition-screen').classList.remove('hidden');
+
+    sound.startBGM('adventure');
+
+    setTimeout(() => {
+        document.getElementById('transition-screen').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('touch-controls').classList.remove('hidden');
+        gameState.screen = 'playing';
+    }, 2200);
+}
+
+function triggerGameOver() {
+    gameState.screen = 'gameover';
+    sound.stopBGM();
+    document.getElementById('boss-hud').classList.add('hidden');
+    document.getElementById('gameover-screen').classList.remove('hidden');
+}
+
+function triggerFinalVictory() {
+    gameState.screen = 'victory';
+    gameState.endingScene = true;
+    sound.startBGM('victory');
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('touch-controls').classList.add('hidden');
+    document.getElementById('victory-screen').classList.remove('hidden');
+}
+
+// Button Event Listeners
+document.getElementById('start-btn').addEventListener('click', () => {
+    sound.init();
+    document.getElementById('start-screen').classList.add('hidden');
+    startLevel(0);
+});
+
+document.getElementById('next-level-btn').addEventListener('click', () => {
+    if (gameState.currentLevelIdx < LEVELS.length - 1) {
+        startLevel(gameState.currentLevelIdx + 1);
+    } else {
+        triggerFinalVictory();
+    }
+});
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+    startLevel(gameState.currentLevelIdx);
+});
+
+document.getElementById('play-again-btn').addEventListener('click', () => {
+    startLevel(0);
+});
+
+document.getElementById('sound-btn').addEventListener('click', () => {
+    sound.init();
+    sound.toggle();
+});
+
+// Main Animation Loop
+function gameLoop() {
+    updateGame();
+    renderGame();
+    requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+    updatePlayerHeartsUI();
+    gameLoop();
+};
+</script>
+</body>
+</html>
